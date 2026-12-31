@@ -47,6 +47,15 @@ describe('format', () => {
     expect(format(new Set())).toBe('Set(0) {}');
     expect(format(new Set([1, 2]))).toBe('Set(2) {1, 2}');
   });
+  it('formats nested values in Sets', () => {
+    expect(format(new Set(['a,b', { a: 1 }]))).toBe(
+      "Set(2) {'a,b', { a: 1 }}"
+    );
+    expect(format(new Set([new Set([1, 2])]))).toBe('Set(1) {Set(2) {1, 2}}');
+    expect(format(new Set([BigInt(10), Symbol('Sym')]))).toBe(
+      'Set(2) {10n, Symbol(Sym)}'
+    );
+  });
   it('formats Maps', () => {
     expect(format(new Map())).toBe('Map(0) {}');
     expect(
@@ -56,6 +65,22 @@ describe('format', () => {
           ['b', 2]
         ])
       )
-    ).toBe('Map(2) {a => 1, b => 2}');
+    ).toBe("Map(2) {'a' => 1, 'b' => 2}");
+  });
+  it('formats nested values in Maps', () => {
+    expect(format(new Map([['a', { b: 2 }]]))).toBe(
+      "Map(1) {'a' => { b: 2 }}"
+    );
+    expect(format(new Map([[Symbol('k'), BigInt(1)]]))).toBe(
+      'Map(1) {Symbol(k) => 1n}'
+    );
+  });
+  it('does not throw on circular Sets and Maps', () => {
+    const set = new Set();
+    set.add(set);
+    expect(format(set)).toBe('Set(1) {[Circular]}');
+    const map = new Map();
+    map.set('self', map);
+    expect(format(map)).toBe("Map(1) {'self' => [Circular]}");
   });
 });
